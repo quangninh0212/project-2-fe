@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client"
 import { CardJobItem } from "@/app/components/card/CardJobItem"
-import { positionList } from "@/config/variable";
+import { positionList, workingFormList } from "@/config/variable";
 import { useRouter, useSearchParams } from "next/navigation"
 import { useEffect, useState } from "react";
 
@@ -13,17 +13,18 @@ export const SearchContainer = () => {
   const company = searchParams.get("company") || "";
   const keyword = searchParams.get("keyword") || "";
   const position = searchParams.get("position") || "";
+  const workingForm = searchParams.get("workingForm") || "";
   const [jobList, setJobList] = useState<any[]>([]);
 
   useEffect(() => {
-    fetch(`${process.env.NEXT_PUBLIC_API_URL}/search?language=${language}&city=${city}&company=${company}&keyword=${keyword}&position=${position}`)
+    fetch(`${process.env.NEXT_PUBLIC_API_URL}/search?language=${language}&city=${city}&company=${company}&keyword=${keyword}&position=${position}&workingForm=${workingForm}`)
       .then(res => res.json())
       .then(data => {
         if(data.code == "success") {
           setJobList(data.jobs);
         }
       })
-  }, [language, city, company, keyword, position]);
+  }, [language, city, company, keyword, position, workingForm]);
 
   const handleFilterPosition = (event: any) => {
     const value = event.target.value;
@@ -33,6 +34,19 @@ export const SearchContainer = () => {
       params.set("position", value);
     } else {
       params.delete("position");
+    }
+
+    router.push(`?${params.toString()}`);
+  }
+
+  const handleFilterWorkingForm = (event: any) => {
+    const value = event.target.value;
+
+    const params = new URLSearchParams(searchParams.toString());
+    if(value) {
+      params.set("workingForm", value);
+    } else {
+      params.delete("workingForm");
     }
 
     router.push(`?${params.toString()}`);
@@ -66,11 +80,16 @@ export const SearchContainer = () => {
               <option key={index} value={item.value}>{item.label}</option>
             ))}
           </select>
-          <select name="" className="border border-[#DEDEDE] rounded-[20px] h-[36px] px-[18px] font-[400] text-[16px] text-[#414042]">
+          <select 
+            name="" 
+            className="border border-[#DEDEDE] rounded-[20px] h-[36px] px-[18px] font-[400] text-[16px] text-[#414042]"
+            onChange={handleFilterWorkingForm}
+            defaultValue={workingForm}
+          >
             <option value="">Hình thức làm việc</option>
-            <option value="">Tại văn phòng</option>
-            <option value="">Làm từ xa</option>
-            <option value="">Linh hoạt</option>
+            {workingFormList.map((item, index) => (
+              <option key={index} value={item.value}>{item.label}</option>
+            ))}
           </select>
         </div>
 
