@@ -10,31 +10,38 @@ export const metadata: Metadata = {
 }
 
 export default async function CompanyManageCVDetailPage({ params }: {
-  params: {
+  params: Promise<{
     slug: string
-  }
+  }>
 }) {
   const { slug } = await params;
 
   const headerList = await headers();
   const cookie = headerList.get("cookie");
-
-  const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/company/cv/detail/${slug}`, {
-    headers: {
-      cookie: cookie || ""
-    },
-    cache: "no-store"
-  });
-  const data = await res.json();
+  const apiUrl = (process.env.API_BACKEND_URL || process.env.NEXT_PUBLIC_API_URL || "").replace(/\/$/, "");
 
   let infoCV: any = null;
   let infoJob: any = null;
-  if(data.code == "success") {
-    infoCV = data.infoCV;
-    infoJob = data.infoJob;
 
-    infoJob.position = positionList.find(item => item.value == infoJob.position)?.label;
-    infoJob.workingForm = workingFormList.find(item => item.value == infoJob.workingForm)?.label;
+  try {
+    const res = await fetch(`${apiUrl}/company/cv/detail/${slug}`, {
+      headers: {
+        cookie: cookie || ""
+      },
+      cache: "no-store"
+    });
+    if (res.ok) {
+      const data = await res.json();
+      if (data.code == "success") {
+        infoCV = data.infoCV;
+        infoJob = data.infoJob;
+
+        infoJob.position = positionList.find(item => item.value == infoJob.position)?.label;
+        infoJob.workingForm = workingFormList.find(item => item.value == infoJob.workingForm)?.label;
+      }
+    }
+  } catch (error) {
+    console.error("Failed to fetch CV detail:", error);
   }
 
   return (

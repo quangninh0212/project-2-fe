@@ -10,19 +10,28 @@ export const metadata: Metadata = {
 }
 
 export default async function CompanyDetailPage({ params }: {
-  params: {
+  params: Promise<{
     slug: string
-  }
+  }>
 }) {
   const { slug } = await params;
-  const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/company/detail/${slug}`);
-  const data = await res.json();
-  
-  let companyDetail = null;
-  let jobList = null;
-  if(data.code == "success") {
-    companyDetail = data.companyDetail;
-    jobList = data.jobList;
+  const apiUrl = (process.env.API_BACKEND_URL || process.env.NEXT_PUBLIC_API_URL || "").replace(/\/$/, "");
+  let companyDetail: any = null;
+  let jobList: any[] = [];
+
+  try {
+    const res = await fetch(`${apiUrl}/company/detail/${slug}`, {
+      cache: "no-store"
+    });
+    if (res.ok) {
+      const data = await res.json();
+      if (data.code == "success") {
+        companyDetail = data.companyDetail;
+        jobList = data.jobList || [];
+      }
+    }
+  } catch (error) {
+    console.error("Failed to fetch company detail:", error);
   }
 
   return (

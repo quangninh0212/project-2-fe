@@ -12,20 +12,28 @@ export const metadata: Metadata = {
 }
 
 export default async function JobDetailPage({ params }: {
-  params: {
+  params: Promise<{
     slug: string
-  }
+  }>
 }) {
   const { slug } = await params;
-  const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/job/detail/${slug}`);
-  const data = await res.json();
-
+  const apiUrl = (process.env.API_BACKEND_URL || process.env.NEXT_PUBLIC_API_URL || "").replace(/\/$/, "");
   let jobDetail: any = null;
 
-  if(data.code == "success") {
-    jobDetail = data.jobDetail;
-    jobDetail.position = positionList.find(item => item.value == jobDetail.position)?.label;
-    jobDetail.workingForm = workingFormList.find(item => item.value == jobDetail.workingForm)?.label;
+  try {
+    const res = await fetch(`${apiUrl}/job/detail/${slug}`, {
+      cache: "no-store"
+    });
+    if (res.ok) {
+      const data = await res.json();
+      if (data.code == "success") {
+        jobDetail = data.jobDetail;
+        jobDetail.position = positionList.find(item => item.value == jobDetail.position)?.label;
+        jobDetail.workingForm = workingFormList.find(item => item.value == jobDetail.workingForm)?.label;
+      }
+    }
+  } catch (error) {
+    console.error("Failed to fetch job detail:", error);
   }
 
   return (
